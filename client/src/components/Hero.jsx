@@ -1,23 +1,23 @@
 import {
   ArrowRight,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   Heart,
   MapPin,
   Search,
   Sparkles,
-  Star,
   Users,
-  Video,
 } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 
-const slides = [
-  "https://images.unsplash.com/photo-1473177104440-ffee2f376098?auto=format&fit=crop&w=2200&q=85",
-  "https://images.unsplash.com/photo-1519491050282-cf00c82424b4?auto=format&fit=crop&w=2200&q=85",
-  "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=2200&q=85",
+const images = [
+  "/cross 2.jpg",
+  "/church of latter day saints.jpg",
+  "/church interior 3.jpeg",
+  "/hands lifted 1.jpg",
+  "/cross 1.jpg",
+  "/church interior 4.jpg",
 ]
 
 const churches = [
@@ -25,93 +25,152 @@ const churches = [
     name: "Grace Fellowship Church",
     city: "Nairobi",
     time: "9:00 AM",
-    image:
-      "https://images.unsplash.com/photo-1438032005730-c779502df39b?auto=format&fit=crop&w=900&q=80",
+    image: "/Catholic_Church_in_Mombasa.jpeg",
   },
   {
     name: "Riverside Community Church",
     city: "Nairobi",
     time: "8:30 AM",
-    image:
-      "https://images.unsplash.com/photo-1548625361-ec85f1c7f9a6?auto=format&fit=crop&w=900&q=80",
+    image: "/church interior.jpeg",
   },
   {
     name: "New Life Ministries",
     city: "Mombasa",
     time: "10:00 AM",
-    image:
-      "https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=900&q=80",
+    image: "/church interior 1.jpeg",
   },
   {
     name: "Kingdom Embassy",
     city: "Kisumu",
     time: "9:00 AM",
-    image:
-      "https://images.unsplash.com/photo-1438032005730-c779502df39b?auto=format&fit=crop&w=900&q=80",
+    image: "/cross 3.jpeg",
   },
   {
     name: "City Harvest Church",
     city: "Nakuru",
     time: "9:30 AM",
-    image:
-      "https://images.unsplash.com/photo-1473177104440-ffee2f376098?auto=format&fit=crop&w=900&q=80",
+    image: "/church of latter day saints.jpg",
   },
 ]
 
+function Reveal({ children, className = "", delay = 0, direction = "up" }) {
+  const ref = useRef(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return undefined
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true)
+          observer.unobserve(element)
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -60px 0px" },
+    )
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  const hiddenTransform = {
+    up: "translate-y-10",
+    left: "-translate-x-10",
+    right: "translate-x-10",
+    scale: "scale-95",
+  }[direction]
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`transform-gpu transition-[opacity,transform,filter] duration-1200 ease-[cubic-bezier(.22,1,.36,1)] ${
+        visible
+          ? "translate-x-0 translate-y-0 scale-100 opacity-100 blur-0"
+          : `${hiddenTransform} opacity-0 blur-md`
+      } ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
+
+function findChurchUrl(church) {
+  return `/find-a-church?church=${encodeURIComponent(church.name)}`
+}
+
 function SearchBox() {
+  const navigate = useNavigate()
   const [query, setQuery] = useState("")
-  const [showResults, setShowResults] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
 
   const results = useMemo(() => {
+    const search = query.toLowerCase().trim()
+    if (!search) return churches
+
     return churches.filter(
       (church) =>
-        church.name.toLowerCase().includes(query.toLowerCase()) ||
-        church.city.toLowerCase().includes(query.toLowerCase()),
+        church.name.toLowerCase().includes(search) ||
+        church.city.toLowerCase().includes(search),
     )
   }, [query])
 
+  const submitSearch = () => {
+    const search = query.trim()
+    if (search) {
+      navigate(`/find-a-church?search=${encodeURIComponent(search)}`)
+      return
+    }
+    setSubmitted(true)
+  }
+
   return (
-    <div className="relative max-w-3xl">
-      <div className="flex rounded-full border-4 border-white/70 bg-white p-1 shadow-2xl">
-        <Search className="ml-4 mt-3 shrink-0 text-slate-900" size={22} />
+    <div className="relative z-20 w-full max-w-3xl">
+      <div className="flex w-full items-center rounded-full border-4 border-white/70 bg-white p-1 shadow-2xl transition duration-500 focus-within:border-amber-300 focus-within:shadow-[0_0_35px_rgba(251,191,36,.3)]">
+        <Search className="ml-3 shrink-0 text-slate-900 sm:ml-4" size={22} />
 
         <input
           value={query}
           onChange={(event) => {
             setQuery(event.target.value)
-            setShowResults(true)
+            setSubmitted(false)
           }}
           onKeyDown={(event) => {
-            if (event.key === "Enter") setShowResults(true)
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return
+            if (event.key === "Enter") submitSearch()
           }}
-          placeholder="Search for a church name, location or keyword..."
-          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 sm:text-base"
+          placeholder="Search for a church, location or keyword..."
+          aria-label="Search for churches"
+          className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 sm:px-4 sm:text-base"
         />
 
         <button
           type="button"
-          onClick={() => setShowResults(true)}
-          className="rounded-full bg-amber-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-amber-300 hover:shadow-[0_0_25px_rgba(251,191,36,.7)]"
+          onClick={submitSearch}
+          className="shrink-0 rounded-full bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950 transition duration-300 hover:-translate-y-1 hover:bg-amber-300 hover:shadow-[0_0_28px_rgba(251,191,36,.75)] sm:px-7 sm:text-base"
         >
           Search
         </button>
       </div>
 
-      {showResults && (
-        <div className="absolute left-0 right-0 top-[calc(100%+10px)] z-30 rounded-2xl border border-white/20 bg-slate-950/95 p-3 shadow-xl backdrop-blur-xl">
-          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-widest text-amber-300">
+      {submitted && (
+        <div className="absolute left-0 right-0 top-[calc(100%+10px)] overflow-hidden rounded-2xl border border-white/20 bg-slate-950/95 p-3 text-sm shadow-xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-300">
+          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
             {results.length ? "Churches found" : "No churches found"}
           </p>
 
           {results.slice(0, 3).map((church) => (
-            <a
+            <Link
+              to={findChurchUrl(church)}
               key={church.name}
-              href="/find-a-church"
-              className="flex justify-between rounded-xl px-3 py-2 text-sm text-white transition hover:bg-white/10"
+              onClick={() => setSubmitted(false)}
+              className="flex items-center justify-between rounded-xl px-3 py-3 text-white transition duration-300 hover:translate-x-1 hover:bg-white/10 hover:text-amber-300"
             >
               <span>{church.name}</span>
-              <span className="text-white/60">{church.city}</span>
-            </a>
+              <span className="text-xs text-white/60">{church.city}</span>
+            </Link>
           ))}
         </div>
       )}
@@ -120,198 +179,148 @@ function SearchBox() {
 }
 
 export default function Hero() {
-  const [slide, setSlide] = useState(0)
+  const [currentImage, setCurrentImage] = useState(0)
+  const [heroReady, setHeroReady] = useState(false)
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setSlide((current) => (current + 1) % slides.length)
-    }, 6000)
+    const entranceTimer = window.setTimeout(() => setHeroReady(true), 80)
+    const imageTimer = window.setInterval(() => {
+      setCurrentImage((current) => (current + 1) % images.length)
+    }, 5500)
 
-    return () => clearInterval(timer)
+    return () => {
+      window.clearTimeout(entranceTimer)
+      window.clearInterval(imageTimer)
+    }
   }, [])
 
   return (
     <>
       <section
         id="home"
-        className="relative min-h-[680px] overflow-hidden bg-[#071529] text-white"
+        className="relative isolate min-h-[680px] overflow-hidden bg-[#071529] text-white sm:min-h-[740px]"
       >
-        {slides.map((image, index) => (
+        {images.map((image, index) => (
           <div
             key={image}
-            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
-              index === slide ? "opacity-100" : "opacity-0"
+            aria-hidden="true"
+            className={`absolute inset-0 bg-cover bg-center transition-[opacity,transform,filter] duration-[1800ms] ease-in-out ${
+              index === currentImage
+                ? "scale-100 opacity-100 blur-0"
+                : "scale-110 opacity-0 blur-sm"
             }`}
             style={{
-              backgroundImage: `linear-gradient(90deg, rgba(5,18,38,.96), rgba(5,18,38,.72), rgba(5,18,38,.12)), url(${image})`,
+              backgroundImage: `linear-gradient(90deg, rgba(5,18,38,.97) 0%, rgba(5,18,38,.8) 43%, rgba(5,18,38,.22) 100%), url("${image}")`,
             }}
           />
         ))}
 
-        <div className="relative mx-auto flex min-h-[680px] max-w-7xl items-center px-5 pb-16 pt-36 sm:px-8 lg:px-16">
-          <div className="max-w-3xl">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[.32em] text-amber-300">
-              The ultimate church connection
-            </p>
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_45%,rgba(251,191,36,.12),transparent_30%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071529]/20 via-transparent to-[#071529]/40" />
 
-            <h1 className="text-4xl font-black leading-[1.05] sm:text-6xl">
-              Find Your Church.
-              <br />
-              Be Part of{" "}
-              <span className="text-amber-400 drop-shadow-[0_0_18px_rgba(251,191,36,.5)]">
-                Something Bigger.
-              </span>
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-base leading-7 text-white/80 sm:text-xl">
-              CC Church Connect brings churches, people, events, giving, and
-              more together in one place.
-            </p>
-
-            <div className="mt-8">
-              <SearchBox />
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-5 text-sm">
-              <a href="/find-a-church" className="flex gap-2 hover:text-amber-300">
-                <MapPin size={18} /> Near Me
-              </a>
-              <a href="/find-a-church" className="flex gap-2 hover:text-amber-300">
-                <Star size={18} /> Top Rated
-              </a>
-              <a href="/live" className="flex gap-2 hover:text-amber-300">
-                <Video size={18} /> Live Streaming
-              </a>
-              <a href="/find-a-church" className="flex gap-2 hover:text-amber-300">
-                <Heart size={18} /> All Churches
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute bottom-7 right-6 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              setSlide((slide - 1 + slides.length) % slides.length)
-            }
-            className="rounded-full border border-white/30 p-2 hover:bg-white/15"
-            aria-label="Previous slide"
-          >
-            <ChevronLeft size={18} />
-          </button>
-
-          {slides.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => setSlide(index)}
-              className={`h-2 rounded-full ${
-                index === slide ? "w-8 bg-amber-400" : "w-2 bg-white/50"
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
-
-          <button
-            type="button"
-            onClick={() => setSlide((slide + 1) % slides.length)}
-            className="rounded-full border border-white/30 p-2 hover:bg-white/15"
-            aria-label="Next slide"
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      </section>
-
-      <section id="features" className="bg-white px-5 py-16 text-[#0b1b45] sm:px-8 lg:px-16">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-7 flex items-end justify-between">
-            <div>
-              <h2 className="text-3xl font-black sm:text-4xl">
-                Explore Featured Churches
-              </h2>
-              <p className="mt-2 text-slate-500">
-                Discover churches in your area and join a community of faith.
+        <div className="relative mx-auto flex min-h-[680px] w-full max-w-7xl items-center px-5 pb-16 pt-36 sm:min-h-[740px] sm:px-8 lg:px-16">
+          <div className="w-full max-w-3xl">
+            <div className={`transition-all duration-1000 ease-[cubic-bezier(.22,1,.36,1)] ${heroReady ? "translate-y-0 opacity-100 blur-0" : "translate-y-8 opacity-0 blur-md"}`}>
+              <p className="mb-5 inline-block border-b-2 border-amber-400 pb-2 text-[10px] font-bold uppercase tracking-[0.28em] text-amber-300 sm:text-xs sm:tracking-[0.32em]">
+                The ultimate church connection
               </p>
             </div>
 
-            <a
-              href="/find-a-church"
-              className="hidden items-center gap-2 text-sm font-semibold text-amber-600 sm:flex"
-            >
-              View All Churches <ArrowRight size={18} />
-            </a>
-          </div>
+            <h1 className={`max-w-3xl font-sans text-4xl font-black leading-[1.08] tracking-tight transition-all delay-150 duration-1000 ease-[cubic-bezier(.22,1,.36,1)] sm:text-6xl lg:text-7xl ${heroReady ? "translate-y-0 opacity-100 blur-0" : "translate-y-10 opacity-0 blur-md"}`}>
+              <span className="block text-white">Find Your Church.</span>
+              <span className="mt-2 block text-white">
+                Be Part of <span className="text-amber-400">Something Bigger.</span>
+              </span>
+            </h1>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {churches.map((church) => (
-              <article
-                key={church.name}
-                className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-2 hover:border-amber-300 hover:shadow-[0_18px_40px_rgba(245,158,11,.2)]"
+            <p className={`mt-7 max-w-2xl border-l-2 border-amber-400 pl-4 text-base leading-7 text-white/80 transition-all delay-300 duration-1000 ease-[cubic-bezier(.22,1,.36,1)] sm:text-xl ${heroReady ? "translate-y-0 opacity-100 blur-0" : "translate-y-8 opacity-0 blur-md"}`}>
+              CC Church Connect brings churches, people, events, giving, and more together in one place. Find your community and grow together.
+            </p>
+
+            <div className={`mt-8 transition-all delay-500 duration-1000 ease-[cubic-bezier(.22,1,.36,1)] ${heroReady ? "translate-y-0 opacity-100 blur-0" : "translate-y-8 opacity-0 blur-md"}`}>
+              <SearchBox />
+            </div>
+
+            <div className={`mt-6 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/90 transition-all delay-700 duration-1000 ease-[cubic-bezier(.22,1,.36,1)] ${heroReady ? "translate-y-0 opacity-100 blur-0" : "translate-y-8 opacity-0 blur-md"}`}>
+              <Link
+                to="/find-a-church?filter=nearby"
+                className="flex items-center gap-2 transition duration-300 hover:-translate-y-1 hover:text-amber-300 hover:drop-shadow-[0_0_12px_rgba(251,191,36,.75)] hover:underline hover:underline-offset-4"
               >
-                <div
-                  className="h-28 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${church.image})` }}
-                />
+                <MapPin size={18} />
+                Near Me
+              </Link>
 
-                <div className="p-3">
-                  <h3 className="truncate font-bold">{church.name}</h3>
+              <Link
+                to="/find-a-church?filter=all"
+                className="flex items-center gap-2 transition duration-300 hover:-translate-y-1 hover:text-amber-300 hover:drop-shadow-[0_0_12px_rgba(251,191,36,.75)] hover:underline hover:underline-offset-4"
+              >
+                <Heart size={18} />
+                All Churches
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                  <p className="mt-2 flex gap-1 text-xs text-slate-600">
-                    <MapPin size={13} className="text-amber-500" />
-                    {church.city}
-                  </p>
+      <section id="features" className="bg-white px-5 py-14 text-[#0b1b45] sm:px-8 sm:py-16 lg:px-16">
+        <div className="mx-auto max-w-7xl">
+          <Reveal className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" direction="up">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.28em] text-amber-600">Find your community</p>
+              <h2 className="font-sans text-3xl font-black sm:text-4xl">Explore Featured Churches</h2>
+              <p className="mt-4 text-sm text-slate-500 sm:text-base">Discover churches in your area and join a community of faith.</p>
+            </div>
 
-                  <p className="mt-1 flex gap-1 text-xs text-slate-600">
-                    <Clock3 size={13} className="text-amber-500" />
-                    Sunday Service · {church.time}
-                  </p>
+            <Link to="/find-a-church?filter=all" className="flex w-fit items-center gap-2 font-semibold text-amber-600 transition duration-300 hover:translate-x-1 hover:text-amber-700">
+              View All Churches
+              <ArrowRight size={18} />
+            </Link>
+          </Reveal>
 
-                  <a
-                    href="/find-a-church"
-                    className="mt-3 block rounded-full bg-amber-400 py-2 text-center text-xs font-bold text-slate-950 hover:bg-amber-300 hover:shadow-[0_0_18px_rgba(251,191,36,.6)]"
-                  >
-                    Visit Church
-                  </a>
-                </div>
-              </article>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {churches.map((church, index) => (
+              <Reveal key={church.name} delay={index * 100} direction="scale">
+                <article className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:border-amber-300 hover:shadow-[0_16px_36px_rgba(245,158,11,.28)]">
+                  <div className="h-36 overflow-hidden bg-cover bg-center" style={{ backgroundImage: `url("${church.image}")` }}>
+                    <div className="h-full w-full bg-slate-950/10 transition duration-500 group-hover:scale-110 group-hover:bg-transparent" />
+                  </div>
+
+                  <div className="bg-white p-4">
+                    <h3 className="font-sans text-base font-black text-[#0b1b45]">{church.name}</h3>
+                    <p className="mt-3 flex items-center gap-1 text-xs text-slate-600"><MapPin size={13} className="text-amber-500" />{church.city}</p>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-slate-600"><Clock3 size={13} className="text-amber-500" />Sunday Service · {church.time}</p>
+                    <Link to={findChurchUrl(church)} className="mt-4 block rounded-full bg-amber-400 py-2.5 text-center text-xs font-bold text-slate-950 transition duration-300 hover:-translate-y-1 hover:bg-amber-300 hover:shadow-[0_0_20px_rgba(251,191,36,.7)]">Visit Church</Link>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="about" className="bg-[#101c39] px-5 py-16 text-white sm:px-8 lg:px-16">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_2fr]">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[.3em] text-amber-300">
-              Simple steps
-            </p>
-            <h2 className="mt-3 text-4xl font-black">How It Works</h2>
-            <p className="mt-4 max-w-sm leading-7 text-white/70">
-              Get started in just a few clicks and be part of a church
-              community today.
-            </p>
-          </div>
+      <section id="about" className="bg-[#101c39] px-5 py-14 text-white sm:px-8 sm:py-16 lg:px-16">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_2fr]">
+          <Reveal direction="left">
+            <p className="inline-block border-b-2 border-amber-400 pb-2 text-xs font-bold uppercase tracking-[0.3em] text-amber-300">Simple steps</p>
+            <h2 className="mt-5 font-sans text-4xl font-black text-white">How <span className="text-amber-400">It Works</span></h2>
+            <p className="mt-6 max-w-sm leading-7 text-white/70">Get started in just a few clicks and be part of a church community today.</p>
+          </Reveal>
 
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
             {[
-              [Search, "Find Your Church", "Search or browse nearby churches."],
-              [Users, "Create Your Account", "Sign up using your phone or email."],
-              [CalendarDays, "Explore & Engage", "Join events and watch live services."],
-              [Heart, "Give & Support", "Tithe, offer or donate securely."],
-              [Sparkles, "Grow Together", "Be part of a community that serves."],
-            ].map(([Icon, title, text], index) => (
-              <div key={title}>
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="grid size-7 place-items-center rounded-full bg-amber-400 text-sm font-bold text-slate-950">
-                    {index + 1}
-                  </span>
-                  <Icon size={27} />
+              ["1", Search, "Find Your Church", "Search for your church or browse nearby churches."],
+              ["2", Users, "Create Your Account", "Sign up quickly using your phone or email."],
+              ["3", CalendarDays, "Explore & Engage", "Join events, watch live services, and more."],
+              ["4", Sparkles, "Grow Together", "Be part of a community that prays and serves."],
+              ["5", Heart, "Give & Support", "Tithe, offer or donate securely."],
+            ].map(([number, Icon, title, copy], index) => (
+              <Reveal key={title} delay={index * 100} direction="up">
+                <div>
+                  <div className="mb-4 flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-amber-400 text-sm font-bold text-slate-950">{number}</span><Icon size={28} className="text-white" /></div>
+                  <h3 className="font-sans text-base font-bold text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-white/65">{copy}</p>
                 </div>
-                <h3 className="font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-white/65">{text}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
