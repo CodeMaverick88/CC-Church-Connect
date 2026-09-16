@@ -1,3 +1,4 @@
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,89 +13,6 @@ import {
 } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-
-const churches = [
-  {
-    id: 1,
-    name: "Grace Fellowship Church",
-    location: "Kikuyu, Kiambu County",
-    town: "Kikuyu",
-    county: "Kiambu",
-    service: "Sunday · 9:00 AM",
-    pastor: "Pastor John Mwangi",
-    theme: "Faith, love, and community",
-    status: "Open",
-    latitude: -1.2456,
-    longitude: 36.6627,
-    image: "/Catholic_Church_in_Mombasa.jpeg",
-    description:
-      "Grace Fellowship Church is a welcoming Christian community committed to helping people grow in faith, love, service, and fellowship.",
-  },
-  {
-    id: 2,
-    name: "Riverside Community Church",
-    location: "Westlands, Nairobi County",
-    town: "Westlands",
-    county: "Nairobi",
-    service: "Sunday · 8:30 AM",
-    pastor: "Pastor David Kamau",
-    theme: "Growing together in Christ",
-    status: "Open",
-    latitude: -1.2676,
-    longitude: 36.8025,
-    image: "/church interior.jpeg",
-    description:
-      "Riverside Community Church is a family-focused church built around worship, biblical teaching, and practical community support.",
-  },
-  {
-    id: 3,
-    name: "New Life Ministries",
-    location: "Nyali, Mombasa County",
-    town: "Nyali",
-    county: "Mombasa",
-    service: "Sunday · 10:00 AM",
-    pastor: "Pastor Samuel Otieno",
-    theme: "New life and purpose",
-    status: "Open",
-    latitude: -4.0435,
-    longitude: 39.6682,
-    image: "/church interior 1.jpeg",
-    description:
-      "New Life Ministries helps people discover hope, purpose, and a deeper relationship with God through teaching and fellowship.",
-  },
-  {
-    id: 4,
-    name: "Kingdom Embassy",
-    location: "Milimani, Kisumu County",
-    town: "Kisumu",
-    county: "Kisumu",
-    service: "Sunday · 9:00 AM",
-    pastor: "Pastor Peter Ochieng",
-    theme: "Serving the kingdom",
-    status: "Open",
-    latitude: -0.1022,
-    longitude: 34.7617,
-    image: "/cross 3.jpeg",
-    description:
-      "Kingdom Embassy is a vibrant Christian community that equips people to serve God and make a difference in their communities.",
-  },
-  {
-    id: 5,
-    name: "City Harvest Church",
-    location: "Lanet, Nakuru County",
-    town: "Nakuru",
-    county: "Nakuru",
-    service: "Sunday · 9:30 AM",
-    pastor: "Pastor Mary Wanjiku",
-    theme: "Harvesting hope together",
-    status: "Open",
-    latitude: -0.3031,
-    longitude: 36.08,
-    image: "/church of latter day saints.jpg",
-    description:
-      "City Harvest Church is passionate about worship, discipleship, generosity, outreach, and community growth.",
-  },
-]
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const earthRadius = 6371
@@ -142,7 +60,7 @@ function Reveal({ children, className = "", delay = 0 }) {
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transform-gpu transition-[opacity,transform,filter] duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] ${
+      className={`transform-gpu transition-[opacity,transform,filter] duration-[1150ms] ease-[cubic-bezier(.22,1,.36,1)] ${
         visible
           ? "translate-y-0 scale-100 opacity-100 blur-0"
           : "translate-y-8 scale-[.985] opacity-0 blur-[3px]"
@@ -155,11 +73,11 @@ function Reveal({ children, className = "", delay = 0 }) {
 
 function ChurchCard({ church, onSelect }) {
   return (
-    <article className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-500 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_18px_45px_rgba(11,27,69,.12)] lg:grid-cols-[210px_1fr]">
+    <article className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-500 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_18px_45px_rgba(11,27,69,.12)] lg:h-[278px] lg:grid-cols-[205px_1fr]">
       <img
         src={church.image}
         alt={church.name}
-        className="h-52 w-full object-cover transition duration-700 group-hover:scale-105 lg:h-full lg:min-h-[250px]"
+        className="h-52 w-full object-cover transition duration-700 group-hover:scale-105 lg:h-full lg:min-h-0"
       />
 
       <div className="flex flex-col p-5 sm:p-6">
@@ -300,7 +218,7 @@ function ChurchProfile({ church, onClose }) {
 
               <Link
                 to="/get-started"
-                className="relative z-10 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-7 py-3 font-bold text-slate-950 shadow-[0_4px_16px_rgba(245,158,11,.25)] transition duration-300 hover:-translate-y-1 hover:bg-amber-300 hover:shadow-[0_8px_28px_rgba(251,191,36,.65)] sm:w-auto"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-md transition duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-slate-950 hover:shadow-[0_8px_25px_rgba(251,191,36,.55)]"
               >
                 Get Started
                 <ArrowRight size={16} />
@@ -373,19 +291,68 @@ function ChurchProfile({ church, onClose }) {
 
 export default function FindAChurch() {
   const [searchParams] = useSearchParams()
+
   const initialSearch = searchParams.get("search") || ""
   const initialFilter = searchParams.get("filter") || ""
   const initialChurchName = searchParams.get("church") || ""
 
+  const [churches, setChurches] = useState([])
   const [query, setQuery] = useState(initialSearch)
-  const [selectedChurch, setSelectedChurch] = useState(
-    churches.find((church) => church.name === initialChurchName) || null,
+
+  const [selectedChurch, setSelectedChurch] = useState(null)
+
+  const [nearbyMode, setNearbyMode] = useState(
+    initialFilter === "nearby",
   )
-  const [nearbyMode, setNearbyMode] = useState(initialFilter === "nearby")
+
   const [isLocating, setIsLocating] = useState(false)
   const [locationMessage, setLocationMessage] = useState("")
   const [locationError, setLocationError] = useState("")
   const [churchDistances, setChurchDistances] = useState({})
+
+  useEffect(() => {
+    async function loadChurches() {
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/churches",
+        )
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch churches")
+        }
+
+        const data = await response.json()
+
+        const formattedChurches = data.map((church) => ({
+          ...church,
+
+          location:
+            [church.town, church.county]
+              .filter(Boolean)
+              .join(", ") ||
+            church.address ||
+            "Location unavailable",
+
+          service: "Sunday · 9:00 AM",
+          pastor: "Church Pastor",
+          theme: "Faith, love, and community",
+          status: "Open",
+
+          image:
+            church.coverImage ||
+            church.logo ||
+            "/church interior.jpeg",
+        }))
+
+        setChurches(formattedChurches)
+      } catch (error) {
+        console.error("Failed to load churches:", error)
+        setChurches([])
+      }
+    }
+
+    loadChurches()
+  }, [])
 
   useEffect(() => {
     const requestedChurch = searchParams.get("church")
@@ -400,7 +367,7 @@ export default function FindAChurch() {
         churches.find((church) => church.name === requestedChurch) || null,
       )
     }
-  }, [searchParams])
+  }, [searchParams, churches])
 
   const filteredChurches = useMemo(() => {
     const search = query.toLowerCase().trim()
@@ -409,8 +376,15 @@ export default function FindAChurch() {
       .filter((church) => {
         if (!search) return true
 
-        return [church.name, church.town, church.location, church.county].some(
-          (value) => value.toLowerCase().includes(search),
+        return [
+          church.name,
+          church.town,
+          church.location,
+          church.county,
+        ].some(
+          (value) =>
+            value &&
+            value.toLowerCase().includes(search),
         )
       })
       .map((church) => ({
@@ -422,9 +396,10 @@ export default function FindAChurch() {
 
     return results.sort(
       (churchA, churchB) =>
-        (churchA.distance ?? Infinity) - (churchB.distance ?? Infinity),
+        (churchA.distance ?? Infinity) -
+        (churchB.distance ?? Infinity),
     )
-  }, [query, nearbyMode, churchDistances])
+  }, [churches, query, nearbyMode, churchDistances])
 
   function findChurchesNearMe() {
     if (!navigator.geolocation) {
@@ -441,15 +416,21 @@ export default function FindAChurch() {
         const { latitude, longitude } = position.coords
 
         const distances = Object.fromEntries(
-          churches.map((church) => [
-            church.id,
-            calculateDistance(
-              latitude,
-              longitude,
-              church.latitude,
-              church.longitude,
-            ),
-          ]),
+          churches
+            .filter(
+              (church) =>
+                church.latitude != null &&
+                church.longitude != null,
+            )
+            .map((church) => [
+              church.id,
+              calculateDistance(
+                latitude,
+                longitude,
+                church.latitude,
+                church.longitude,
+              ),
+            ]),
         )
 
         setChurchDistances(distances)
@@ -481,13 +462,13 @@ export default function FindAChurch() {
     <main className="min-h-screen animate-in fade-in bg-slate-50 text-[#0b1b45] duration-700">
       <section className="bg-[#071529] px-5 pb-16 pt-28 text-white sm:px-8 lg:px-16 lg:pb-20">
         <div className="mx-auto max-w-7xl">
-          {/* <Link
+          <Link
             to="/"
             className="mb-10 inline-flex items-center gap-2 text-sm text-white/70 transition duration-300 hover:-translate-x-1 hover:text-amber-300"
           >
             <ArrowLeft size={16} />
             Back to home
-          </Link> */}
+          </Link>
 
           <div className="grid items-end gap-10 lg:grid-cols-[1fr_430px]">
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000">
@@ -538,7 +519,9 @@ export default function FindAChurch() {
                 className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-amber-400 px-5 py-3 font-bold text-amber-300 transition duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-slate-950 hover:shadow-[0_8px_25px_rgba(251,191,36,.5)] disabled:cursor-wait disabled:opacity-60"
               >
                 <LocateFixed size={18} />
-                {isLocating ? "Finding your location..." : "Find Churches Near Me"}
+                {isLocating
+                  ? "Finding your location..."
+                  : "Find Churches Near Me"}
               </button>
             </div>
           </div>
@@ -564,7 +547,9 @@ export default function FindAChurch() {
               </p>
 
               <h2 className="mt-2 font-sans text-3xl font-black sm:text-4xl">
-                {nearbyMode ? "Churches Near Your Location" : "Available Churches"}
+                {nearbyMode
+                  ? "Churches Near Your Location"
+                  : "Available Churches"}
               </h2>
             </div>
 
@@ -574,20 +559,22 @@ export default function FindAChurch() {
           </div>
 
           {filteredChurches.length > 0 ? (
-            <div className="grid gap-6 xl:grid-cols-2">
+            <div className="grid items-start gap-6 xl:grid-cols-2">
               {filteredChurches.map((church, index) => (
                 <Reveal key={church.id} delay={index * 90}>
-                <ChurchCard
-                  key={church.id}
-                  church={church}
-                  onSelect={setSelectedChurch}
-                />
+                  <ChurchCard
+                    church={church}
+                    onSelect={setSelectedChurch}
+                  />
                 </Reveal>
               ))}
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <h2 className="font-sans text-xl font-bold">No churches found</h2>
+              <h2 className="font-sans text-xl font-bold">
+                No churches found
+              </h2>
+
               <p className="mt-2 text-slate-500">
                 Try another church name, town, area, or county.
               </p>
@@ -605,3 +592,4 @@ export default function FindAChurch() {
     </main>
   )
 }
+

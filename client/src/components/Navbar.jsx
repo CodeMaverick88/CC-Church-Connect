@@ -130,6 +130,13 @@ export default function Navbar() {
           >
             Get Started
           </Link>
+
+          <Link
+            to="/admin"
+            className="rounded-full border border-white/20 bg-white/[0.08] px-5 py-2.5 text-sm font-bold text-white transition-[background-color,border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-amber-300/60 hover:bg-white/15 hover:text-amber-200"
+          >
+            Admin
+          </Link>
         </div>
 
         <button
@@ -186,6 +193,19 @@ export default function Navbar() {
               }`}
             >
               Get Started
+            </Link>
+
+            <Link
+              to="/admin"
+              onClick={() => setOpen(false)}
+              style={{
+                transitionDelay: open ? `${(links.length + 1) * 45}ms` : "0ms",
+              }}
+              className={`rounded-xl border border-white/15 bg-white/[0.08] px-4 py-3 text-center font-bold text-white transition-[background-color,border-color,transform,opacity] duration-400 hover:-translate-y-0.5 hover:border-amber-300/50 hover:bg-white/10 hover:text-amber-200 ${
+                open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+              }`}
+            >
+              Admin
             </Link>
           </div>
         </div>
