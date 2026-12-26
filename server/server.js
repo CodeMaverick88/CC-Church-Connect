@@ -381,6 +381,29 @@ app.get("/api/churches", async (req, res) => {
   }
 })
 
+app.get("/api/churches/:id", async (req, res) => {
+  try {
+    const church = await prisma.church.findUnique({
+      where: { id: req.params.id },
+      select: {
+        id: true, name: true, description: true, address: true,
+        county: true, town: true, phone: true, email: true,
+        website: true, logo: true, coverImage: true, pastor: true,
+        serviceTime: true, theme: true, createdAt: true, updatedAt: true,
+      },
+    });
+
+    if (!church) {
+      return res.status(404).json({ error: "Church not found" });
+    }
+
+    return res.json({ church });
+  } catch (error) {
+    console.error("Failed to fetch church:", error);
+    return res.status(500).json({ error: "Failed to fetch church" });
+  }
+});
+
 app.post("/api/churches", async (req, res) => {
   try {
     const {
