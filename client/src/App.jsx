@@ -8,6 +8,7 @@ import About from "./pages/About.jsx"
 import Contact from "./pages/Contact.jsx"
 import AdminPortal from "./pages/AdminPortal.jsx"
 import GetStarted from "./pages/Get Started.jsx"
+import ChurchView from "./pages/ChurchView.jsx"
 
 function SiteLayout() {
   return (
@@ -61,6 +62,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/admin" element={<AdminPortal />} />
+        <Route path="/church/:churchId" element={<ChurchView />} />
+        <Route path="/church/:churchId/:section" element={<ChurchView />} />
         <Route element={<SiteLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/find-a-church" element={<FindAChurch />} />
