@@ -1203,7 +1203,7 @@ export default function GetStarted() {
                   <div className="mt-8 grid gap-3 sm:grid-cols-2">
 
                     <button
-                      onClick={() => navigate("/")}
+                      onClick={() => selectedChurch?.id && navigate(`/church/${selectedChurch.id}`)}
                       className="flex items-center justify-center gap-2 rounded-xl bg-[#071A2B] px-6 py-4 font-black text-white transition hover:bg-[#D9A441] hover:text-[#071A2B]"
                     >
                       Go to Dashboard
